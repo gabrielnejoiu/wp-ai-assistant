@@ -22,6 +22,7 @@ WP AI Assistant is a revolutionary WordPress plugin that provides context-aware 
 ✅ **24/7 Support** - Never wait for support tickets again
 
 ## 📸 Screenshots
+![WP AI Assistant Screenshot](screenshot.png)
 
 ### Chat Widget
 The floating chat bubble is always accessible in the bottom-right corner of your admin pages.
