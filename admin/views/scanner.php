@@ -74,9 +74,6 @@ $last_scan = get_option('wpai_last_scan_time');
                             <tr>
                                 <td>
                                     <strong><?php echo esc_html($plugin['name']); ?></strong>
-                                    <?php if (isset($plugin['is_smashballoon']) && $plugin['is_smashballoon']): ?>
-                                        <span class="wpai-badge wpai-badge-sb"><?php esc_html_e('Smash Balloon', 'wp-ai-assistant'); ?></span>
-                                    <?php endif; ?>
                                 </td>
                                 <td><?php echo esc_html($plugin['version']); ?></td>
                                 <td>
@@ -238,11 +235,6 @@ jQuery(document).ready(function($) {
 .wpai-badge-inactive {
     background: #f8d7da;
     color: #721c24;
-}
-
-.wpai-badge-sb {
-    background: #667eea;
-    color: #fff;
 }
 
 .wpai-more {

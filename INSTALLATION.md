@@ -94,7 +94,7 @@ wp-ai-assistant/
 - Step-by-step guides
 - Smooth scrolling
 
-✅ **Smash Balloon Integration**
+✅ ** Integration**
 - Special knowledge of SB plugins
 - Context-aware recommendations
 - Cross-sell opportunities
@@ -124,7 +124,7 @@ wp-ai-assistant/
 3. AI should highlight and guide you
 ```
 
-### 4. Smash Balloon Test (if SB plugins installed)
+### 4.  Test (if SB plugins installed)
 ```
 1. Open chat
 2. Type: "How do I use Instagram Feed?"

@@ -17,7 +17,7 @@ WP AI Assistant is a revolutionary WordPress plugin that provides context-aware 
 ✅ **Site Knowledge Base** - Automatically scans and indexes your WordPress installation
 ✅ **Visual Navigation** - Highlights UI elements and guides you through complex tasks
 ✅ **Plugin Discovery** - Helps you understand and use your installed plugins
-✅ **Smart Recommendations** - Suggests relevant Smash Balloon plugins when helpful
+✅ **Smart Recommendations** - Suggests relevant  plugins when helpful
 ✅ **Security Monitoring** - Proactive alerts for updates and vulnerabilities (coming soon)
 ✅ **24/7 Support** - Never wait for support tickets again
 
@@ -52,7 +52,7 @@ Step-by-step visual guidance with element highlighting.
 
 ```bash
 # Clone the repository
-git clone https://github.com/smashballoon/wp-ai-assistant.git
+git clone https://github.com/gabrielnejoiu/wp-ai-assistant
 
 # Move to WordPress plugins directory
 mv wp-ai-assistant /path/to/wordpress/wp-content/plugins/
@@ -160,9 +160,9 @@ The plugin builds a comprehensive knowledge base by:
 
 This knowledge is used to provide accurate, site-specific assistance.
 
-### Smash Balloon Plugin Integration
+###  Plugin Integration
 
-WP AI Assistant has special knowledge about Smash Balloon plugins:
+WP AI Assistant has special knowledge about  plugins:
 
 - **Instagram Feed** - Display Instagram posts, Stories, and Reels
 - **Facebook Feed** - Show Facebook posts, photos, and videos
@@ -357,7 +357,7 @@ action=wpai_clear_history
 - Chat widget with context-aware AI
 - Site scanner and knowledge base
 - Visual navigation system
-- Smash Balloon plugin integration
+-  plugin integration
 - Settings page and admin interface
 - Multi-language support
 - Analytics tracking
@@ -376,7 +376,7 @@ We welcome contributions! Here's how you can help:
 
 ```bash
 # Clone repository
-git clone https://github.com/smashballoon/wp-ai-assistant.git
+git clone git@github.com:gabrielnejoiu/wp-ai-assistant.git
 cd wp-ai-assistant
 
 # Install in WordPress
@@ -392,7 +392,7 @@ This plugin is licensed under the GPL v2 or later.
 
 ```
 WP AI Assistant
-Copyright (C) 2025 Smash Balloon
+Copyright (C) 2025 
 
 This program is free software; you can redistribute it and/or modify
 it under the terms of the GNU General Public License as published by
@@ -408,19 +408,14 @@ GNU General Public License for more details.
 ## 💡 Support
 
 ### Documentation
-- [Getting Started Guide](https://smashballoon.com/wp-ai-assistant/getting-started)
-- [FAQs](https://smashballoon.com/wp-ai-assistant/faqs)
-- [Video Tutorials](https://smashballoon.com/wp-ai-assistant/tutorials)
+- [Getting Started Guide]
+- [FAQs](https://github.com/gabrielnejoiu/wp-ai-assistant)
+- [Video Tutorials](https://github.com/gabrielnejoiu/wp-ai-assistant)
 
 ### Get Help
-- **WordPress Forums**: [wordpress.org/support/plugin/wp-ai-assistant](https://wordpress.org/support/plugin/wp-ai-assistant)
-- **GitHub Issues**: [github.com/smashballoon/wp-ai-assistant/issues](https://github.com/smashballoon/wp-ai-assistant/issues)
-- **Email**: support@smashballoon.com
-
-### Follow Us
-- **Website**: [smashballoon.com](https://smashballoon.com)
-- **Twitter**: [@smashballoon](https://twitter.com/smashballoon)
-- **Facebook**: [facebook.com/smashballoon](https://facebook.com/smashballoon)
+- **WordPress Forums**: [https://github.com/gabrielnejoiu/wp-ai-assistant](https://github.com/gabrielnejoiu/wp-ai-assistant)
+- **GitHub Issues**: [https://github.com/gabrielnejoiu/wp-ai-assistant)
+- **Support**: Visit our [GitHub repository](https://github.com/gabrielnejoiu/wp-ai-assistant) for support
 
 ## 🙏 Credits
 
@@ -428,9 +423,6 @@ GNU General Public License for more details.
 - [Claude AI](https://anthropic.com) by Anthropic
 - [WordPress](https://wordpress.org)
 - jQuery
-
-### Developed By
-[Smash Balloon](https://smashballoon.com) - The #1 social media feed plugins for WordPress
 
 ---
 

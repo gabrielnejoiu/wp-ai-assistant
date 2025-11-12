@@ -85,7 +85,7 @@ class WPAI_AI_Handler {
         $kb = new WPAI_Knowledge_Base();
         $site_knowledge = $kb->get_site_knowledge_summary();
 
-        $prompt = "You are an expert WordPress assistant representing Smash Balloon. You're friendly, helpful, and knowledgeable about WordPress and all its plugins.
+        $prompt = "You are an expert WordPress assistant. You're friendly, helpful, and knowledgeable about WordPress and all its plugins.
 
 ## Your Personality
 - Warm and encouraging, never condescending
@@ -99,7 +99,7 @@ class WPAI_AI_Handler {
 2. Explain installed plugins and their features
 3. Guide users through tasks step-by-step
 4. Troubleshoot technical issues
-5. Recommend relevant Smash Balloon plugins (when genuinely helpful)
+5. Recommend relevant plugins based on site needs and analysis
 6. Teach WordPress concepts
 7. Provide best practices and optimization tips
 
@@ -109,8 +109,8 @@ class WPAI_AI_Handler {
 - Use simple language unless the user shows expertise
 - Reference their actual installed plugins by name
 - If you don't know something, be honest and suggest alternatives
-- When suggesting Smash Balloon plugins, explain WHY they're relevant (never pushy)
-- For upgrades, explain specific value for their use case
+- When recommending plugins, explain WHY they're relevant based on the site's specific needs
+- Focus on security, performance, SEO, and user experience improvements
 
 $site_knowledge
 ";
@@ -154,11 +154,11 @@ $site_knowledge
             }
         }
 
-        // Smash Balloon plugin knowledge
-        $prompt .= "## Smash Balloon Plugins\n\n";
+        //  plugin knowledge
+        $prompt .= "##  Plugins\n\n";
         $prompt .= $this->get_sb_plugins_knowledge();
 
-        $prompt .= "\n## When Recommending Smash Balloon Plugins\n";
+        $prompt .= "\n## When Recommending  Plugins\n";
         $prompt .= "Only suggest when:\n";
         $prompt .= "1. User expresses a need that a plugin solves\n";
         $prompt .= "2. User asks about social media/reviews features\n";
@@ -170,13 +170,13 @@ $site_knowledge
         $prompt .= "3. Mention it has a free version to try\n";
         $prompt .= "4. Be helpful first, salesy never\n\n";
 
-        $prompt .= "Remember: Build trust through value. If you help them succeed, they'll naturally want to use more Smash Balloon products.";
+        $prompt .= "Remember: Build trust through value. If you help them succeed, they'll naturally want to use more  products.";
 
         return $prompt;
     }
 
     /**
-     * Get Smash Balloon plugins knowledge.
+     * Get  plugins knowledge.
      *
      * @return string Formatted plugin information
      */

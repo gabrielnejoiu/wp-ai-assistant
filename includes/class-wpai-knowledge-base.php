@@ -54,10 +54,6 @@ class WPAI_Knowledge_Base {
                     $summary .= "- Features: " . implode(', ', $plugin['features']) . "\n";
                 }
 
-                if (isset($plugin['is_smashballoon']) && $plugin['is_smashballoon']) {
-                    $summary .= "- **This is a Smash Balloon plugin**\n";
-                }
-
                 $summary .= "\n";
             }
         }
@@ -90,11 +86,11 @@ class WPAI_Knowledge_Base {
     }
 
     /**
-     * Get Smash Balloon plugin recommendations based on site analysis.
+     * Get plugin recommendations based on site analysis.
      *
      * @return array Recommended plugins
      */
-    public function get_sb_plugin_recommendations() {
+    public function get_plugin_recommendations() {
         $scanner = new WPAI_Site_Scanner();
         $site_data = $scanner->get_scan_data();
 
@@ -104,60 +100,30 @@ class WPAI_Knowledge_Base {
             return $recommendations;
         }
 
-        // Get currently installed SB plugins
-        $installed_sb = array();
-        foreach ($site_data['plugins'] as $plugin) {
-            if (isset($plugin['is_smashballoon']) && $plugin['is_smashballoon']) {
-                $installed_sb[] = $plugin['slug'];
+        // Analyze site characteristics
+        $site_profile = $this->analyze_site_profile($site_data);
+
+        // Get plugin recommendations based on site profile
+        $plugin_database = $this->get_plugin_database();
+
+        foreach ($plugin_database as $slug => $info) {
+            // Check if plugin is already installed
+            $is_installed = false;
+            foreach ($site_data['plugins'] as $plugin) {
+                if ($plugin['slug'] === $slug) {
+                    $is_installed = true;
+                    break;
+                }
             }
-        }
 
-        // Define SB plugin database
-        $sb_plugins = array(
-            'instagram-feed' => array(
-                'name'        => 'Instagram Feed',
-                'description' => 'Display beautiful Instagram feeds on your website',
-                'use_cases'   => array('restaurants', 'photography', 'fashion', 'lifestyle', 'e-commerce'),
-                'complements' => array('facebook-feed', 'reviews-feed'),
-            ),
-            'custom-facebook-feed' => array(
-                'name'        => 'Facebook Feed',
-                'description' => 'Add Facebook posts, photos, and videos to your website',
-                'use_cases'   => array('businesses', 'events', 'community', 'news'),
-                'complements' => array('instagram-feed', 'reviews-feed'),
-            ),
-            'reviews-feed' => array(
-                'name'        => 'Reviews Feed',
-                'description' => 'Display Google, Yelp, and Facebook reviews',
-                'use_cases'   => array('local-business', 'restaurants', 'hotels', 'services', 'e-commerce'),
-                'complements' => array('instagram-feed', 'custom-facebook-feed'),
-            ),
-            'feeds-for-youtube' => array(
-                'name'        => 'YouTube Feed',
-                'description' => 'Embed responsive YouTube video feeds',
-                'use_cases'   => array('video-content', 'tutorials', 'vlogging', 'education'),
-                'complements' => array('instagram-feed'),
-            ),
-            'custom-twitter-feeds' => array(
-                'name'        => 'Twitter Feed',
-                'description' => 'Display Twitter feeds with tweets, mentions, and hashtags',
-                'use_cases'   => array('news', 'real-time-updates', 'social-engagement'),
-                'complements' => array('instagram-feed', 'custom-facebook-feed'),
-            ),
-            'social-wall' => array(
-                'name'        => 'Social Wall',
-                'description' => 'Combine all your social media feeds in one beautiful wall',
-                'use_cases'   => array('events', 'conferences', 'campaigns', 'agencies'),
-                'complements' => array(), // Complements all
-            ),
-        );
-
-        // Recommend based on what's NOT installed
-        foreach ($sb_plugins as $slug => $info) {
-            if (!in_array($slug, $installed_sb)) {
+            if (!$is_installed) {
                 $info['slug'] = $slug;
-                $info['priority'] = $this->calculate_recommendation_priority($slug, $installed_sb, $site_data);
-                $recommendations[] = $info;
+                $info['priority'] = $this->calculate_recommendation_priority($info, $site_profile, $site_data);
+
+                // Only recommend if priority > 0
+                if ($info['priority'] > 0) {
+                    $recommendations[] = $info;
+                }
             }
         }
 
@@ -170,33 +136,235 @@ class WPAI_Knowledge_Base {
     }
 
     /**
-     * Calculate recommendation priority.
+     * Analyze site profile to determine needs.
      */
-    private function calculate_recommendation_priority($slug, $installed_sb, $site_data) {
-        $priority = 0;
-
-        // Boost if complements installed plugins
-        $sb_plugins_data = array(
-            'instagram-feed' => array('complements' => array('custom-facebook-feed', 'reviews-feed')),
-            'reviews-feed' => array('complements' => array('instagram-feed', 'custom-facebook-feed')),
+    private function analyze_site_profile($site_data) {
+        $profile = array(
+            'has_woocommerce' => false,
+            'has_bbpress' => false,
+            'has_events' => false,
+            'has_membership' => false,
+            'has_forms' => false,
+            'has_seo' => false,
+            'has_backup' => false,
+            'has_security' => false,
+            'has_caching' => false,
+            'installed_plugins' => array(),
         );
 
-        if (isset($sb_plugins_data[$slug])) {
-            foreach ($sb_plugins_data[$slug]['complements'] as $complement) {
-                if (in_array($complement, $installed_sb)) {
-                    $priority += 10;
+        if (isset($site_data['plugins'])) {
+            foreach ($site_data['plugins'] as $plugin) {
+                if (!$plugin['is_active']) {
+                    continue;
+                }
+
+                $profile['installed_plugins'][] = $plugin['slug'];
+                $slug_lower = strtolower($plugin['slug']);
+
+                // Detect e-commerce
+                if (strpos($slug_lower, 'woocommerce') !== false || strpos($slug_lower, 'easy-digital-downloads') !== false) {
+                    $profile['has_woocommerce'] = true;
+                }
+
+                // Detect forum/community
+                if (strpos($slug_lower, 'bbpress') !== false || strpos($slug_lower, 'buddypress') !== false) {
+                    $profile['has_bbpress'] = true;
+                }
+
+                // Detect events
+                if (strpos($slug_lower, 'event') !== false || strpos($slug_lower, 'calendar') !== false) {
+                    $profile['has_events'] = true;
+                }
+
+                // Detect membership
+                if (strpos($slug_lower, 'member') !== false || strpos($slug_lower, 'restrict') !== false) {
+                    $profile['has_membership'] = true;
+                }
+
+                // Detect forms
+                if (strpos($slug_lower, 'form') !== false || strpos($slug_lower, 'contact') !== false) {
+                    $profile['has_forms'] = true;
+                }
+
+                // Detect SEO
+                if (strpos($slug_lower, 'seo') !== false || strpos($slug_lower, 'yoast') !== false) {
+                    $profile['has_seo'] = true;
+                }
+
+                // Detect backup
+                if (strpos($slug_lower, 'backup') !== false || strpos($slug_lower, 'updraft') !== false) {
+                    $profile['has_backup'] = true;
+                }
+
+                // Detect security
+                if (strpos($slug_lower, 'security') !== false || strpos($slug_lower, 'wordfence') !== false) {
+                    $profile['has_security'] = true;
+                }
+
+                // Detect caching
+                if (strpos($slug_lower, 'cache') !== false || strpos($slug_lower, 'wp-rocket') !== false) {
+                    $profile['has_caching'] = true;
                 }
             }
         }
 
-        // Boost for e-commerce sites
-        if ($slug === 'reviews-feed' || $slug === 'instagram-feed') {
-            foreach ($site_data['plugins'] as $plugin) {
-                if (strpos($plugin['slug'], 'woocommerce') !== false && $plugin['is_active']) {
+        return $profile;
+    }
+
+    /**
+     * Get plugin database with recommendations.
+     */
+    private function get_plugin_database() {
+        return array(
+            // E-commerce
+            'woocommerce' => array(
+                'name'        => 'WooCommerce',
+                'description' => 'Transform your WordPress site into a fully functional e-commerce store',
+                'category'    => 'ecommerce',
+                'complements' => array(),
+                'excludes'    => array('easy-digital-downloads'),
+            ),
+
+            // SEO
+            'wordpress-seo' => array(
+                'name'        => 'Yoast SEO',
+                'description' => 'Optimize your website for search engines with the #1 SEO plugin',
+                'category'    => 'seo',
+                'complements' => array(),
+                'excludes'    => array('all-in-one-seo-pack'),
+            ),
+
+            // Security
+            'wordfence' => array(
+                'name'        => 'Wordfence Security',
+                'description' => 'Secure your website with firewall, malware scanner, and login security',
+                'category'    => 'security',
+                'complements' => array(),
+                'excludes'    => array('ithemes-security-pro'),
+            ),
+
+            // Backup
+            'updraftplus' => array(
+                'name'        => 'UpdraftPlus',
+                'description' => 'Backup and restore your WordPress site with ease',
+                'category'    => 'backup',
+                'complements' => array(),
+                'excludes'    => array('backwpup'),
+            ),
+
+            // Forms
+            'contact-form-7' => array(
+                'name'        => 'Contact Form 7',
+                'description' => 'Create and manage multiple contact forms easily',
+                'category'    => 'forms',
+                'complements' => array(),
+                'excludes'    => array('wpforms-lite', 'ninja-forms'),
+            ),
+
+            // Caching
+            'wp-super-cache' => array(
+                'name'        => 'WP Super Cache',
+                'description' => 'Speed up your site by generating static HTML files',
+                'category'    => 'performance',
+                'complements' => array(),
+                'excludes'    => array('w3-total-cache', 'wp-fastest-cache'),
+            ),
+
+            // Page Builder
+            'elementor' => array(
+                'name'        => 'Elementor',
+                'description' => 'Build beautiful pages with the leading page builder',
+                'category'    => 'page-builder',
+                'complements' => array(),
+                'excludes'    => array('beaver-builder-lite-version'),
+            ),
+
+            // Analytics
+            'google-analytics-for-wordpress' => array(
+                'name'        => 'MonsterInsights',
+                'description' => 'Connect Google Analytics to WordPress and see insights in your dashboard',
+                'category'    => 'analytics',
+                'complements' => array(),
+                'excludes'    => array(),
+            ),
+
+            // Social Media
+            'instagram-feed' => array(
+                'name'        => 'Instagram Feed',
+                'description' => 'Display beautiful Instagram feeds on your website',
+                'category'    => 'social',
+                'complements' => array('woocommerce'),
+                'excludes'    => array(),
+            ),
+
+            // Membership
+            'members' => array(
+                'name'        => 'Members',
+                'description' => 'Create and manage user roles and capabilities',
+                'category'    => 'membership',
+                'complements' => array('woocommerce'),
+                'excludes'    => array(),
+            ),
+        );
+    }
+
+    /**
+     * Calculate recommendation priority based on site profile.
+     */
+    private function calculate_recommendation_priority($plugin_info, $site_profile, $site_data) {
+        $priority = 0;
+
+        // Base priority for essential plugins
+        $essential_categories = array('security', 'backup', 'seo');
+        if (in_array($plugin_info['category'], $essential_categories)) {
+            $priority += 20;
+        }
+
+        // Check if plugin complements installed plugins
+        if (!empty($plugin_info['complements'])) {
+            foreach ($plugin_info['complements'] as $complement) {
+                if (in_array($complement, $site_profile['installed_plugins'])) {
                     $priority += 15;
-                    break;
                 }
             }
+        }
+
+        // Check if plugin is excluded due to conflicts
+        if (!empty($plugin_info['excludes'])) {
+            foreach ($plugin_info['excludes'] as $excluded) {
+                if (in_array($excluded, $site_profile['installed_plugins'])) {
+                    return 0; // Don't recommend conflicting plugins
+                }
+            }
+        }
+
+        // Category-specific boosts
+        if ($plugin_info['category'] === 'ecommerce' && !$site_profile['has_woocommerce']) {
+            $priority += 10;
+        }
+
+        if ($plugin_info['category'] === 'security' && !$site_profile['has_security']) {
+            $priority += 25;
+        }
+
+        if ($plugin_info['category'] === 'backup' && !$site_profile['has_backup']) {
+            $priority += 25;
+        }
+
+        if ($plugin_info['category'] === 'seo' && !$site_profile['has_seo']) {
+            $priority += 20;
+        }
+
+        if ($plugin_info['category'] === 'forms' && !$site_profile['has_forms']) {
+            $priority += 15;
+        }
+
+        if ($plugin_info['category'] === 'performance' && !$site_profile['has_caching']) {
+            $priority += 15;
+        }
+
+        if ($plugin_info['category'] === 'social' && $site_profile['has_woocommerce']) {
+            $priority += 10;
         }
 
         return $priority;

@@ -102,7 +102,6 @@ class WPAI_Site_Scanner {
                 $plugin_info['readme'] = $this->parse_plugin_readme($plugin_slug);
                 $plugin_info['settings_page'] = $this->detect_plugin_settings_page($plugin_slug);
                 $plugin_info['features'] = $this->detect_plugin_features($plugin_slug);
-                $plugin_info['is_smashballoon'] = $this->is_smashballoon_plugin($plugin_slug);
             }
 
             $plugins_data[] = $plugin_info;
@@ -232,22 +231,6 @@ class WPAI_Site_Scanner {
         }
 
         return $features;
-    }
-
-    /**
-     * Check if plugin is a Smash Balloon plugin.
-     */
-    private function is_smashballoon_plugin($plugin_slug) {
-        $sb_plugins = array(
-            'instagram-feed',
-            'custom-facebook-feed',
-            'feeds-for-youtube',
-            'custom-twitter-feeds',
-            'reviews-feed',
-            'social-wall',
-        );
-
-        return in_array($plugin_slug, $sb_plugins);
     }
 
     /**

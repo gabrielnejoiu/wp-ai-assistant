@@ -1,11 +1,11 @@
 <?php
 /**
  * Plugin Name: WP AI Assistant
- * Plugin URI: https://smashballoon.com/wp-ai-assistant
+ * Plugin URI: https://github.com/gabrielnejoiu/wp-ai-assistant
  * Description: Your intelligent WordPress companion that helps you discover features, solve problems, and optimize your site. Powered by AI.
  * Version: 1.0.0
- * Author: Smash Balloon
- * Author URI: https://smashballoon.com
+ * Author: Gabriel Nejoiu
+ * Author URI: https://art-web.com
  * License: GPL-2.0+
  * License URI: http://www.gnu.org/licenses/gpl-2.0.txt
  * Text Domain: wp-ai-assistant
