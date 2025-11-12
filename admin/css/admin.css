@@ -1,0 +1,86 @@
+/**
+ * WP AI Assistant Admin Styles
+ */
+
+/* General admin page styles */
+.wpai-admin-page {
+    margin-right: 20px;
+}
+
+.wpai-admin-page h1 {
+    margin-bottom: 10px;
+}
+
+/* Admin forms */
+.wpai-admin-page .form-table th {
+    padding-left: 0;
+}
+
+.wpai-admin-page .form-table input[type="password"],
+.wpai-admin-page .form-table input[type="text"] {
+    width: 100%;
+    max-width: 400px;
+}
+
+/* Card styles */
+.wpai-card {
+    background: #fff;
+    border: 1px solid #ccd0d4;
+    border-radius: 4px;
+    padding: 20px;
+    margin-bottom: 20px;
+}
+
+.wpai-card h2,
+.wpai-card h3 {
+    margin-top: 0;
+    font-size: 18px;
+}
+
+.wpai-card p {
+    margin: 10px 0;
+}
+
+.wpai-card ol,
+.wpai-card ul {
+    margin: 10px 0 10px 20px;
+}
+
+.wpai-card li {
+    margin-bottom: 8px;
+}
+
+/* Highlighted element */
+.wpai-highlighted {
+    position: relative;
+    animation: pulse 2s ease-in-out;
+    box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.5) !important;
+    border-radius: 4px;
+}
+
+@keyframes pulse {
+    0%, 100% {
+        box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.5);
+    }
+    50% {
+        box-shadow: 0 0 0 6px rgba(102, 126, 234, 0.3);
+    }
+}
+
+/* Loading states */
+.wpai-loading {
+    opacity: 0.6;
+    pointer-events: none;
+}
+
+/* Notice styles */
+.wpai-notice {
+    padding: 12px;
+    border-left: 4px solid #667eea;
+    background: #f0f6fc;
+    margin: 20px 0;
+}
+
+.wpai-notice p {
+    margin: 0;
+}

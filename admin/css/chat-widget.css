@@ -1,0 +1,472 @@
+/**
+ * WP AI Assistant Chat Widget Styles
+ */
+
+.wpai-assistant {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    z-index: 999999;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen-Sans, Ubuntu, Cantarell, 'Helvetica Neue', sans-serif;
+}
+
+/* Toggle Button */
+.wpai-toggle {
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    border: none;
+    box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.3s ease;
+    position: relative;
+    color: #fff;
+}
+
+.wpai-toggle:hover {
+    transform: scale(1.05);
+    box-shadow: 0 6px 16px rgba(102, 126, 234, 0.5);
+}
+
+.wpai-toggle:focus {
+    outline: none;
+    box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.3);
+}
+
+.wpai-toggle svg {
+    width: 28px;
+    height: 28px;
+}
+
+.wpai-badge {
+    position: absolute;
+    top: -5px;
+    right: -5px;
+    background: #e74c3c;
+    color: white;
+    border-radius: 10px;
+    padding: 2px 6px;
+    font-size: 11px;
+    font-weight: bold;
+}
+
+/* Chat Window */
+.wpai-chat-window {
+    position: fixed;
+    bottom: 90px;
+    right: 20px;
+    width: 400px;
+    height: 600px;
+    max-height: calc(100vh - 120px);
+    background: white;
+    border-radius: 16px;
+    box-shadow: 0 12px 48px rgba(0, 0, 0, 0.15);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    animation: slideUp 0.3s ease;
+}
+
+@keyframes slideUp {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Header */
+.wpai-header {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    padding: 16px 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.wpai-header-content {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.wpai-avatar {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.2);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.wpai-avatar svg {
+    width: 24px;
+    height: 24px;
+}
+
+.wpai-header h3 {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 600;
+}
+
+.wpai-status {
+    font-size: 12px;
+    opacity: 0.9;
+}
+
+.wpai-close {
+    background: transparent;
+    border: none;
+    color: white;
+    font-size: 32px;
+    line-height: 1;
+    cursor: pointer;
+    padding: 0;
+    width: 32px;
+    height: 32px;
+    transition: opacity 0.2s;
+}
+
+.wpai-close:hover {
+    opacity: 0.8;
+}
+
+.wpai-close:focus {
+    outline: none;
+}
+
+/* Messages */
+.wpai-messages {
+    flex: 1;
+    overflow-y: auto;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    background: #f8f9fa;
+}
+
+.wpai-messages::-webkit-scrollbar {
+    width: 8px;
+}
+
+.wpai-messages::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+.wpai-messages::-webkit-scrollbar-thumb {
+    background: rgba(0, 0, 0, 0.2);
+    border-radius: 4px;
+}
+
+.wpai-messages::-webkit-scrollbar-thumb:hover {
+    background: rgba(0, 0, 0, 0.3);
+}
+
+.wpai-message {
+    display: flex;
+    gap: 10px;
+    animation: messageAppear 0.3s ease;
+}
+
+@keyframes messageAppear {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.wpai-message.wpai-message-user {
+    flex-direction: row-reverse;
+}
+
+.wpai-message.wpai-message-user .wpai-message-content {
+    background: #667eea;
+    color: white;
+    margin-left: auto;
+}
+
+.wpai-message.wpai-message-assistant .wpai-message-content {
+    background: #fff;
+    color: #333;
+}
+
+.wpai-message.wpai-message-error .wpai-message-content {
+    background: #fee;
+    color: #c33;
+    border: 1px solid #fcc;
+}
+
+.wpai-avatar-small {
+    width: 32px;
+    height: 32px;
+    min-width: 32px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.wpai-avatar-small svg {
+    width: 18px;
+    height: 18px;
+}
+
+.wpai-message-content {
+    max-width: 75%;
+    padding: 12px 16px;
+    border-radius: 12px;
+    position: relative;
+}
+
+.wpai-message-content p {
+    margin: 0;
+    font-size: 14px;
+    line-height: 1.5;
+    white-space: pre-wrap;
+    word-wrap: break-word;
+}
+
+.wpai-message-content code {
+    background: rgba(0, 0, 0, 0.1);
+    padding: 2px 6px;
+    border-radius: 3px;
+    font-size: 13px;
+    font-family: 'Courier New', monospace;
+}
+
+.wpai-message-content a {
+    color: inherit;
+    text-decoration: underline;
+}
+
+.wpai-message-content a:hover {
+    opacity: 0.8;
+}
+
+.wpai-time {
+    font-size: 11px;
+    opacity: 0.6;
+    margin-top: 6px;
+    display: block;
+}
+
+/* Typing Indicator */
+.wpai-typing-indicator {
+    display: flex;
+    gap: 4px;
+    padding: 12px 16px;
+    background: #fff;
+    border-radius: 12px;
+}
+
+.wpai-typing-indicator span {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #999;
+    animation: typingBounce 1.4s infinite;
+}
+
+.wpai-typing-indicator span:nth-child(2) {
+    animation-delay: 0.2s;
+}
+
+.wpai-typing-indicator span:nth-child(3) {
+    animation-delay: 0.4s;
+}
+
+@keyframes typingBounce {
+    0%, 60%, 100% {
+        transform: translateY(0);
+    }
+    30% {
+        transform: translateY(-8px);
+    }
+}
+
+/* Quick Actions */
+.wpai-quick-actions {
+    padding: 0 20px 16px;
+    background: #f8f9fa;
+}
+
+.wpai-quick-label {
+    font-size: 12px;
+    color: #666;
+    margin: 0 0 10px 0;
+    font-weight: 600;
+}
+
+.wpai-quick-chip {
+    display: inline-block;
+    background: #fff;
+    border: 1px solid #e0e0e0;
+    border-radius: 20px;
+    padding: 6px 14px;
+    margin: 4px;
+    font-size: 13px;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.wpai-quick-chip:hover {
+    background: #667eea;
+    color: white;
+    border-color: #667eea;
+    transform: translateY(-2px);
+}
+
+.wpai-quick-chip:focus {
+    outline: none;
+    box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.2);
+}
+
+/* Input Area */
+.wpai-input-area {
+    border-top: 1px solid #e0e0e0;
+    padding: 16px;
+    display: flex;
+    gap: 10px;
+    align-items: flex-end;
+    background: #fff;
+}
+
+.wpai-input-area textarea {
+    flex: 1;
+    border: 1px solid #ddd;
+    border-radius: 20px;
+    padding: 10px 16px;
+    font-size: 14px;
+    resize: none;
+    max-height: 100px;
+    font-family: inherit;
+    line-height: 1.5;
+}
+
+.wpai-input-area textarea:focus {
+    outline: none;
+    border-color: #667eea;
+    box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+}
+
+.wpai-send {
+    width: 40px;
+    height: 40px;
+    min-width: 40px;
+    border-radius: 50%;
+    background: #667eea;
+    border: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.2s;
+    color: white;
+}
+
+.wpai-send:hover {
+    background: #5568d3;
+    transform: scale(1.05);
+}
+
+.wpai-send:focus {
+    outline: none;
+    box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.2);
+}
+
+.wpai-send:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    transform: none;
+}
+
+.wpai-send svg {
+    width: 20px;
+    height: 20px;
+}
+
+/* Footer */
+.wpai-footer {
+    padding: 12px 20px;
+    border-top: 1px solid #e0e0e0;
+    background: #f8f9fa;
+    display: flex;
+    justify-content: center;
+}
+
+.wpai-clear-history {
+    background: transparent;
+    border: none;
+    color: #666;
+    font-size: 12px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 12px;
+    border-radius: 4px;
+    transition: all 0.2s;
+}
+
+.wpai-clear-history:hover {
+    background: #e9ecef;
+    color: #333;
+}
+
+.wpai-clear-history svg {
+    width: 14px;
+    height: 14px;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .wpai-assistant {
+        bottom: 10px;
+        right: 10px;
+    }
+
+    .wpai-chat-window {
+        width: calc(100vw - 20px);
+        height: calc(100vh - 100px);
+        right: 10px;
+        bottom: 80px;
+        max-height: calc(100vh - 100px);
+    }
+
+    .wpai-toggle {
+        width: 50px;
+        height: 50px;
+    }
+
+    .wpai-toggle svg {
+        width: 24px;
+        height: 24px;
+    }
+}
+
+/* Admin bar adjustment */
+.admin-bar .wpai-assistant {
+    bottom: calc(20px + 32px);
+}
+
+@media (max-width: 782px) {
+    .admin-bar .wpai-assistant {
+        bottom: calc(20px + 46px);
+    }
+}
