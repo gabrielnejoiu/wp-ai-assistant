@@ -1,0 +1,21 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Listen for Xdebug",
+      "type": "php",
+      "request": "launch",
+      "port": 9003,
+      "pathMappings": {
+        "/var/www/html/wp-content/plugins/wp-ai-assistant": "${workspaceFolder}"
+      }
+    },
+    {
+      "name": "Launch Chrome for WordPress",
+      "type": "chrome",
+      "request": "launch",
+      "url": "http://localhost/wp-admin/",
+      "webRoot": "${workspaceFolder}/../../../.."
+    }
+  ]
+}

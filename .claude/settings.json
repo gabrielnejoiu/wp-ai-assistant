@@ -1,0 +1,24 @@
+{
+  "$schema": "https://claude.ai/schemas/claude-code-settings.json",
+  "permissions": {
+    "allow": [
+      "Bash(composer *)",
+      "Bash(npm *)",
+      "Bash(git *)",
+      "Bash(wp *)",
+      "Bash(ls *)",
+      "Bash(php -l *)",
+      "Bash(curl *)",
+      "Read",
+      "Write",
+      "Edit"
+    ],
+    "deny": [
+      "Bash(rm -rf /)",
+      "Bash(sudo *)",
+      "Bash(* > /etc/*)",
+      "Bash(*DROP TABLE*)",
+      "Bash(*DELETE FROM*)"
+    ]
+  }
+}

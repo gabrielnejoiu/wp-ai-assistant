@@ -33,23 +33,45 @@ The AI knows which page you're on and provides relevant help automatically.
 ### Visual Walkthroughs
 Step-by-step visual guidance with element highlighting.
 
-## 🚀 Installation
+## 📁 Plugin Structure
 
-### Automatic Installation
+```
+wp-ai-assistant/
+├── wp-ai-assistant.php          # Main plugin file
+├── includes/                     # Core functionality
+│   ├── class-wpai-site-scanner.php      # Scans WordPress site
+│   ├── class-wpai-context-detector.php  # Detects user location
+│   ├── class-wpai-ai-handler.php        # Claude API integration
+│   ├── class-wpai-knowledge-base.php    # Site knowledge manager
+│   └── [other core classes]
+├── admin/                        # Admin interface
+│   ├── class-wpai-admin.php            # Admin page handler
+│   ├── class-wpai-ajax.php             # AJAX endpoints
+│   ├── views/                           # Admin templates
+│   ├── css/                             # Styles
+│   └── js/                              # Scripts
+└── README.md                     # This documentation
+```
+
+## 🚀 Installation & Quick Start (5 Minutes)
+
+### Step 1: Install the Plugin
+
+**Option A: WordPress Admin (Recommended)**
 
 1. Go to `Plugins` → `Add New` in your WordPress admin
 2. Search for "WP AI Assistant"
 3. Click `Install Now`
-4. Activate the plugin
+4. Click `Activate Plugin`
 
-### Manual Installation
+**Option B: Upload ZIP**
 
 1. Download the plugin ZIP file
 2. Go to `Plugins` → `Add New` → `Upload Plugin`
 3. Choose the ZIP file and click `Install Now`
 4. Activate the plugin
 
-### From Source
+**Option C: Manual / From Source**
 
 ```bash
 # Clone the repository
@@ -62,32 +84,53 @@ mv wp-ai-assistant /path/to/wordpress/wp-content/plugins/
 wp plugin activate wp-ai-assistant
 ```
 
-## ⚙️ Configuration
-
-### 1. Get a Claude API Key
+### Step 2: Get a Claude API Key
 
 1. Visit [Anthropic Console](https://console.anthropic.com/)
-2. Sign up or log in
+2. Sign up (you get **$5 free credit!**)
 3. Navigate to "API Keys"
-4. Create a new API key
+4. Click "Create Key"
 5. Copy the key (starts with `sk-ant-api03-...`)
 
-**Note**: New accounts get $5 free credit. Typical usage costs ~$0.01 per conversation.
+**Note**: Typical usage costs ~$0.01 per conversation.
 
-### 2. Configure the Plugin
+### Step 3: Configure the Plugin
 
 1. Go to `AI Assistant` → `Settings` in WordPress admin
 2. Paste your Claude API key in the field
-3. Save settings
-4. The chat widget will now appear!
+3. Click "Save Settings"
+4. **Done!** Look for the purple chat bubble in the bottom-right corner 🎉
 
-### 3. Initial Site Scan
+### Step 4: Initial Site Scan
 
 The plugin automatically scans your site on activation. To manually trigger a scan:
 
 1. Go to `AI Assistant` → `Settings`
 2. Click `Refresh Scan Now`
 3. Wait for the scan to complete
+
+## 🧪 Testing Your Installation
+
+### Basic Chat Test
+1. Click the purple chat bubble
+2. Type: "What plugins do I have installed?"
+3. AI should list your actual plugins
+
+### Context Test
+1. Go to the Plugins page
+2. Open chat
+3. Type: "What can I do on this page?"
+4. AI should provide plugin-specific help
+
+### Visual Navigation Test
+1. Open chat
+2. Type: "Show me where the settings are"
+3. AI should highlight and guide you
+
+### Smash Balloon Test (if SB plugins installed)
+1. Open chat
+2. Type: "How do I use Instagram Feed?"
+3. AI should provide specific guidance
 
 ## 💬 Usage
 
@@ -203,6 +246,129 @@ Allow anonymous usage data collection to improve the AI (recommended)
 **Proactive Suggestions**
 Enable AI-initiated suggestions for improvements and relevant plugins
 
+### Available Options
+
+| Setting | Type | Default | Description |
+|---------|------|---------|-------------|
+| `wpai_claude_api_key` | string | empty | Claude API key (required) |
+| `wpai_enabled` | boolean | true | Enable/disable chat widget |
+| `wpai_show_on_pages` | array | ['all'] | Which admin pages show chat |
+| `wpai_collect_analytics` | boolean | true | Collect usage analytics |
+| `wpai_proactive_suggestions` | boolean | true | Allow AI suggestions |
+
+### Programmatic Configuration
+
+```php
+// Set API key via code
+update_option('wpai_claude_api_key', 'sk-ant-api03-...');
+
+// Disable on specific pages
+update_option('wpai_show_on_pages', ['dashboard', 'posts']);
+
+// Trigger manual scan
+do_action('wpai_trigger_site_scan');
+
+// Get scan data
+$scan_data = get_option('wpai_site_scan_data');
+```
+
+## 🎯 Demo Scenarios
+
+### Scenario 1: New User Onboarding
+```
+User: "I'm new to WordPress. Where do I start?"
+AI: Provides guided tour with visual highlighting
+```
+
+### Scenario 2: Plugin Discovery
+```
+User: "What plugins do I have?"
+AI: Lists all plugins with descriptions and features
+```
+
+### Scenario 3: Problem Solving
+```
+User: "How do I add a menu to my site?"
+AI: Step-by-step guide with visual navigation
+```
+
+### Scenario 4: Feature Discovery
+```
+User: "I want to show Instagram on my site"
+AI: Recommends Instagram Feed, shows how to set up
+```
+
+### Scenario 5: Contextual Help
+```
+[User is on WooCommerce Products page]
+User: "How do I add variations?"
+AI: Provides WooCommerce-specific instructions
+```
+
+## 📊 Database Schema
+
+The plugin creates 3 database tables on activation:
+
+```sql
+-- Conversation history
+CREATE TABLE {prefix}_wpai_conversations (
+    id bigint(20) NOT NULL AUTO_INCREMENT,
+    user_id bigint(20) NOT NULL,
+    role varchar(20) NOT NULL,
+    content longtext NOT NULL,
+    context longtext DEFAULT NULL,
+    created_at datetime DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (id)
+);
+
+-- Site scan data
+CREATE TABLE {prefix}_wpai_site_data (
+    id bigint(20) NOT NULL AUTO_INCREMENT,
+    data_key varchar(100) NOT NULL,
+    data_value longtext NOT NULL,
+    last_updated datetime DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (id),
+    UNIQUE KEY data_key (data_key)
+);
+
+-- Analytics
+CREATE TABLE {prefix}_wpai_analytics (
+    id bigint(20) NOT NULL AUTO_INCREMENT,
+    user_id bigint(20) NOT NULL,
+    event_type varchar(50) NOT NULL,
+    event_data longtext DEFAULT NULL,
+    created_at datetime DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (id)
+);
+```
+
+## 📈 Performance Notes
+
+### Caching
+- Site scan cached for 24 hours
+- Conversation history limited to last 20 messages
+- API responses are real-time (not cached)
+
+### Resource Usage
+- Database: ~1-5MB for average site
+- API calls: ~1-2 seconds per chat message
+- JavaScript: ~50KB minified
+- CSS: ~15KB
+
+### Optimization Filters
+
+```php
+// Adjust cache duration
+add_filter('wpai_scan_cache_duration', function() {
+    return 12 * HOUR_IN_SECONDS; // 12 hours instead of 24
+});
+
+// Limit conversation history
+add_filter('wpai_conversation_history_limit', function() {
+    return 10; // Last 10 messages instead of 20
+});
+```
+
 ## 🔧 Troubleshooting
 
 ### Chat Widget Not Appearing
@@ -212,12 +378,44 @@ Enable AI-initiated suggestions for improvements and relevant plugins
 3. **Clear Cache**: Clear browser cache and WordPress cache
 4. **Check Console**: Open browser developer console for JavaScript errors
 
+**CLI Debugging:**
+```bash
+# Check if plugin is activated
+wp plugin list | grep wp-ai-assistant
+
+# Verify API key is set
+wp option get wpai_claude_api_key
+```
+
 ### AI Not Responding
 
 1. **Verify API Key**: Make sure your API key is valid
 2. **Check Credits**: Log into Anthropic Console to check remaining credits
 3. **Network Issues**: Verify your server can reach api.anthropic.com
 4. **Error Logs**: Check `wp-content/debug.log` for errors
+
+**CLI Debugging:**
+```bash
+# Check error logs
+tail -f wp-content/debug.log
+
+# Verify server can reach Anthropic API
+curl -I https://api.anthropic.com
+```
+
+### Site Scan Issues
+
+1. Go to AI Assistant → Settings
+2. Click "Refresh Scan Now"
+
+**CLI Debugging:**
+```bash
+# Manually trigger scan
+wp eval "do_action('wpai_trigger_site_scan');"
+
+# Check scan data
+wp option get wpai_site_scan_data --format=json
+```
 
 ### Inaccurate Responses
 

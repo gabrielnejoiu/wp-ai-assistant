@@ -1,0 +1,84 @@
+#!/usr/bin/env sh
+. "$(dirname -- "$0")/_/husky.sh"
+
+echo "Running AI-powered pre-commit checks..."
+
+# Get list of staged PHP files
+STAGED_PHP_FILES=$(git diff --cached --name-only --diff-filter=ACM | grep "\.php$" || true)
+
+if [ -z "$STAGED_PHP_FILES" ]; then
+    echo "No PHP files staged, skipping PHP checks."
+else
+    echo "Checking staged PHP files..."
+
+    # PHP Syntax Check
+    echo "Running PHP syntax check..."
+    for FILE in $STAGED_PHP_FILES; do
+        php -l "$FILE" > /dev/null 2>&1
+        if [ $? -ne 0 ]; then
+            echo "PHP syntax error in $FILE"
+            php -l "$FILE"
+            exit 1
+        fi
+    done
+    echo "PHP syntax: OK"
+
+    # PHPCS Check (if available)
+    if command -v ./vendor/bin/phpcs &> /dev/null; then
+        echo "Running PHPCS..."
+        ./vendor/bin/phpcs --standard=WordPress $STAGED_PHP_FILES
+        if [ $? -ne 0 ]; then
+            echo "PHPCS errors found. Please fix before committing."
+            exit 1
+        fi
+        echo "PHPCS: OK"
+    fi
+
+    # PHPStan Check (if available)
+    if command -v ./vendor/bin/phpstan &> /dev/null; then
+        echo "Running PHPStan..."
+        ./vendor/bin/phpstan analyse $STAGED_PHP_FILES --no-progress
+        if [ $? -ne 0 ]; then
+            echo "PHPStan errors found. Please fix before committing."
+            exit 1
+        fi
+        echo "PHPStan: OK"
+    fi
+fi
+
+# Security Quick Check - look for common issues
+echo "Running security quick check..."
+SECURITY_ISSUES=0
+
+for FILE in $STAGED_PHP_FILES; do
+    # Check for raw superglobals without sanitization
+    if grep -n '\$_GET\[' "$FILE" | grep -v 'sanitize\|absint\|intval\|esc_' > /dev/null 2>&1; then
+        echo "WARNING: Possible unsanitized \$_GET in $FILE"
+        grep -n '\$_GET\[' "$FILE" | grep -v 'sanitize\|absint\|intval\|esc_'
+        SECURITY_ISSUES=1
+    fi
+
+    if grep -n '\$_POST\[' "$FILE" | grep -v 'sanitize\|absint\|intval\|esc_' > /dev/null 2>&1; then
+        echo "WARNING: Possible unsanitized \$_POST in $FILE"
+        grep -n '\$_POST\[' "$FILE" | grep -v 'sanitize\|absint\|intval\|esc_'
+        SECURITY_ISSUES=1
+    fi
+
+    # Check for echo without escaping
+    if grep -n 'echo \$' "$FILE" | grep -v 'esc_\|wp_json' > /dev/null 2>&1; then
+        echo "WARNING: Possible unescaped output in $FILE"
+        grep -n 'echo \$' "$FILE" | grep -v 'esc_\|wp_json'
+        SECURITY_ISSUES=1
+    fi
+done
+
+if [ $SECURITY_ISSUES -eq 1 ]; then
+    echo ""
+    echo "Security warnings detected. Review the above before committing."
+    echo "Run '/security-review' for a detailed analysis."
+    # Warning only, don't block commit
+fi
+
+echo ""
+echo "Pre-commit checks complete!"
+echo "TIP: Run '/qa' for comprehensive AI-powered quality checks."
