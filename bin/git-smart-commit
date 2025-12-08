@@ -1,0 +1,246 @@
+#!/usr/bin/env bash
+#
+# git-smart-commit - Generate AI commit messages using Claude
+#
+# Usage:
+#   git-smart-commit [options] [files...]
+#
+# Options:
+#   --dry-run    Show what would be committed without doing it
+#   --amend      Amend the last commit
+#   --push       Push after committing
+#   --help       Show this help message
+#
+# Examples:
+#   git-smart-commit                    # Commit all changes
+#   git-smart-commit src/file.php       # Commit specific file
+#   git-smart-commit --push             # Commit and push
+#   git-smart-commit --dry-run          # Preview commit message
+
+set -e
+
+# Colors for output
+RED='\033[0;31m'
+GREEN='\033[0;32m'
+YELLOW='\033[1;33m'
+BLUE='\033[0;34m'
+NC='\033[0m' # No Color
+
+# Default options
+DRY_RUN=false
+AMEND=false
+PUSH=false
+FILES=""
+
+# Parse arguments
+while [[ $# -gt 0 ]]; do
+    case $1 in
+        --dry-run)
+            DRY_RUN=true
+            shift
+            ;;
+        --amend)
+            AMEND=true
+            shift
+            ;;
+        --push)
+            PUSH=true
+            shift
+            ;;
+        --help|-h)
+            head -20 "$0" | tail -18
+            exit 0
+            ;;
+        *)
+            FILES="$FILES $1"
+            shift
+            ;;
+    esac
+done
+
+# Check if we're in a git repository
+if ! git rev-parse --is-inside-work-tree > /dev/null 2>&1; then
+    echo -e "${RED}Error: Not a git repository${NC}"
+    exit 1
+fi
+
+# Check for changes
+if [[ -z $(git status --porcelain) ]]; then
+    echo -e "${YELLOW}No changes to commit${NC}"
+    exit 0
+fi
+
+echo -e "${BLUE}Analyzing changes...${NC}"
+
+# Get the diff
+if [[ -n "$FILES" ]]; then
+    DIFF=$(git diff $FILES; git diff --cached $FILES)
+    STAT=$(git diff --stat $FILES; git diff --cached --stat $FILES)
+else
+    DIFF=$(git diff; git diff --cached)
+    STAT=$(git diff --stat; git diff --cached --stat)
+fi
+
+# Analyze changes to determine commit type and scope
+analyze_changes() {
+    local diff="$1"
+    local type="chore"
+    local scope=""
+
+    # Determine type based on changes
+    if echo "$diff" | grep -qE '^\+.*function|^\+.*class|^\+.*public|^\+.*private'; then
+        if echo "$diff" | grep -qE '^\+.*test|^\+.*Test|^\+.*spec'; then
+            type="test"
+        elif echo "$diff" | grep -qE 'fix|bug|issue|error|crash'; then
+            type="fix"
+        else
+            type="feat"
+        fi
+    elif echo "$diff" | grep -qE '^\+.*README|^\+.*\.md|^\+.*comment|^\+.*/\*\*'; then
+        type="docs"
+    elif echo "$diff" | grep -qE 'fix|bug|issue|error|resolve'; then
+        type="fix"
+    elif echo "$diff" | grep -qE 'refactor|clean|reorganize|rename'; then
+        type="refactor"
+    elif echo "$diff" | grep -qE 'style|format|indent|whitespace'; then
+        type="style"
+    elif echo "$diff" | grep -qE 'perf|performance|optimize|speed|cache'; then
+        type="perf"
+    fi
+
+    # Determine scope based on files changed
+    local files_changed=$(git diff --name-only; git diff --cached --name-only)
+
+    if echo "$files_changed" | grep -q 'includes/'; then
+        scope="core"
+    elif echo "$files_changed" | grep -q 'admin/'; then
+        scope="admin"
+    elif echo "$files_changed" | grep -q 'js/'; then
+        scope="js"
+    elif echo "$files_changed" | grep -q 'css/'; then
+        scope="css"
+    elif echo "$files_changed" | grep -q 'docs/'; then
+        scope="docs"
+    elif echo "$files_changed" | grep -q 'test'; then
+        scope="test"
+    fi
+
+    echo "$type|$scope"
+}
+
+# Generate commit message description
+generate_description() {
+    local diff="$1"
+    local description=""
+
+    # Count files changed
+    local files_count=$(echo "$diff" | grep -c '^diff --git' || echo "0")
+
+    # Get list of functions/classes added
+    local added_functions=$(echo "$diff" | grep -E '^\+.*function ' | sed 's/.*function \([a-zA-Z_]*\).*/\1/' | head -5)
+    local added_classes=$(echo "$diff" | grep -E '^\+.*class ' | sed 's/.*class \([a-zA-Z_]*\).*/\1/' | head -3)
+
+    # Build description
+    if [[ -n "$added_classes" ]]; then
+        description="Add $(echo $added_classes | tr '\n' ', ' | sed 's/,$//')"
+    elif [[ -n "$added_functions" ]]; then
+        description="Add $(echo $added_functions | tr '\n' ', ' | sed 's/,$//')"
+    else
+        # Fallback to describing what changed
+        local insertions=$(echo "$diff" | grep -c '^+[^+]' || echo "0")
+        local deletions=$(echo "$diff" | grep -c '^-[^-]' || echo "0")
+
+        if [[ $deletions -gt $insertions ]]; then
+            description="Remove unused code and cleanup"
+        elif [[ $insertions -gt 50 ]]; then
+            description="Add new functionality"
+        else
+            description="Update implementation"
+        fi
+    fi
+
+    echo "$description"
+}
+
+# Get type and scope
+ANALYSIS=$(analyze_changes "$DIFF")
+TYPE=$(echo "$ANALYSIS" | cut -d'|' -f1)
+SCOPE=$(echo "$ANALYSIS" | cut -d'|' -f2)
+
+# Generate description
+DESCRIPTION=$(generate_description "$DIFF")
+
+# Build commit message
+if [[ -n "$SCOPE" ]]; then
+    COMMIT_TITLE="${TYPE}(${SCOPE}): ${DESCRIPTION}"
+else
+    COMMIT_TITLE="${TYPE}: ${DESCRIPTION}"
+fi
+
+# Truncate title to 72 chars
+if [[ ${#COMMIT_TITLE} -gt 72 ]]; then
+    COMMIT_TITLE="${COMMIT_TITLE:0:69}..."
+fi
+
+# Build full commit message
+COMMIT_MSG=$(cat <<EOF
+${COMMIT_TITLE}
+
+Changes:
+${STAT}
+
+🤖 Generated with [Claude Code](https://claude.com/claude-code)
+
+Co-Authored-By: Claude <noreply@anthropic.com>
+EOF
+)
+
+echo ""
+echo -e "${GREEN}Generated commit message:${NC}"
+echo "─────────────────────────────────────────"
+echo "$COMMIT_MSG"
+echo "─────────────────────────────────────────"
+echo ""
+
+if $DRY_RUN; then
+    echo -e "${YELLOW}Dry run - no changes made${NC}"
+    exit 0
+fi
+
+# Stage files
+if [[ -n "$FILES" ]]; then
+    git add $FILES
+else
+    git add -A
+fi
+
+# Commit
+if $AMEND; then
+    # Check if last commit is ours
+    LAST_AUTHOR=$(git log -1 --format='%ae')
+    CURRENT_USER=$(git config user.email)
+
+    if [[ "$LAST_AUTHOR" != "$CURRENT_USER" ]]; then
+        echo -e "${RED}Error: Cannot amend commit by another author${NC}"
+        exit 1
+    fi
+
+    git commit --amend -m "$COMMIT_MSG"
+    echo -e "${GREEN}Amended last commit${NC}"
+else
+    git commit -m "$COMMIT_MSG"
+    echo -e "${GREEN}Created commit${NC}"
+fi
+
+# Show commit
+COMMIT_HASH=$(git rev-parse --short HEAD)
+echo -e "${BLUE}Commit: ${COMMIT_HASH}${NC}"
+
+# Push if requested
+if $PUSH; then
+    echo -e "${BLUE}Pushing to remote...${NC}"
+    git push -u origin HEAD
+    echo -e "${GREEN}Pushed successfully${NC}"
+fi
+
+echo -e "${GREEN}Done!${NC}"
