@@ -244,6 +244,26 @@ This project includes a complete AI-assisted development environment for reachin
 | `/e2e-test` | Run Playwright E2E tests |
 | `/new-service [name]` | Generate new service class |
 | `/wp-docs [topic]` | Look up WordPress documentation |
+| `/push [files]` | AI-generated commit message + push |
+| `/feature <name>` | Create feature branch |
+| `/pr [options]` | Create PR with AI description |
+
+### Git Workflow Commands
+
+Quick git operations with AI-generated messages:
+
+```bash
+/push                    # Commit all changes with AI message
+/push --dry-run          # Preview commit message
+/feature user-auth       # Create feature/user-auth branch
+/pr                      # Create PR with AI description
+/pr --draft              # Create draft PR
+```
+
+Shell scripts also available in `bin/`:
+- `git-smart-commit` - AI commit messages
+- `git-feature` - Feature branch management
+- `git-ai-pr` - PR creation
 
 ### MCP Servers Configured
 

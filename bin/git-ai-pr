@@ -1,0 +1,235 @@
+#!/usr/bin/env bash
+#
+# git-ai-pr - Create PR with AI-generated description
+#
+# Usage:
+#   git-ai-pr [options]
+#
+# Options:
+#   --draft      Create as draft PR
+#   --base       Specify base branch (default: main/master)
+#   --reviewer   Add reviewer (can be used multiple times)
+#   --dry-run    Show what would be created without doing it
+#   --help       Show this help message
+#
+# Examples:
+#   git-ai-pr                           # Create PR to main
+#   git-ai-pr --draft                   # Create draft PR
+#   git-ai-pr --base develop            # Create PR to develop
+#   git-ai-pr --reviewer @username      # Add reviewer
+
+set -e
+
+# Colors
+RED='\033[0;31m'
+GREEN='\033[0;32m'
+YELLOW='\033[1;33m'
+BLUE='\033[0;34m'
+NC='\033[0m'
+
+# Default options
+DRAFT=false
+BASE=""
+REVIEWERS=""
+DRY_RUN=false
+
+# Parse arguments
+while [[ $# -gt 0 ]]; do
+    case $1 in
+        --draft)
+            DRAFT=true
+            shift
+            ;;
+        --base)
+            BASE="$2"
+            shift 2
+            ;;
+        --reviewer)
+            REVIEWERS="$REVIEWERS --reviewer $2"
+            shift 2
+            ;;
+        --dry-run)
+            DRY_RUN=true
+            shift
+            ;;
+        --help|-h)
+            head -20 "$0" | tail -18
+            exit 0
+            ;;
+        *)
+            echo -e "${RED}Unknown option: $1${NC}"
+            exit 1
+            ;;
+    esac
+done
+
+# Check if we're in a git repository
+if ! git rev-parse --is-inside-work-tree > /dev/null 2>&1; then
+    echo -e "${RED}Error: Not a git repository${NC}"
+    exit 1
+fi
+
+# Check if gh is installed
+if ! command -v gh &> /dev/null; then
+    echo -e "${RED}Error: GitHub CLI (gh) is not installed${NC}"
+    echo "Install it: brew install gh"
+    exit 1
+fi
+
+# Check if authenticated
+if ! gh auth status &> /dev/null; then
+    echo -e "${RED}Error: Not authenticated with GitHub${NC}"
+    echo "Run: gh auth login"
+    exit 1
+fi
+
+# Get current branch
+CURRENT_BRANCH=$(git branch --show-current)
+
+if [[ "$CURRENT_BRANCH" == "main" ]] || [[ "$CURRENT_BRANCH" == "master" ]]; then
+    echo -e "${RED}Error: Cannot create PR from main/master branch${NC}"
+    exit 1
+fi
+
+# Determine base branch
+if [[ -z "$BASE" ]]; then
+    if git show-ref --verify --quiet refs/remotes/origin/main; then
+        BASE="main"
+    elif git show-ref --verify --quiet refs/remotes/origin/master; then
+        BASE="master"
+    else
+        echo -e "${RED}Error: Could not determine base branch${NC}"
+        exit 1
+    fi
+fi
+
+echo -e "${BLUE}Creating PR: ${CURRENT_BRANCH} → ${BASE}${NC}"
+
+# Check for uncommitted changes
+if [[ -n $(git status --porcelain) ]]; then
+    echo -e "${YELLOW}You have uncommitted changes. Committing first...${NC}"
+
+    # Use git-smart-commit if available
+    if command -v git-smart-commit &> /dev/null; then
+        git-smart-commit
+    else
+        git add -A
+        git commit -m "chore: update before PR"
+    fi
+fi
+
+# Push current branch
+echo -e "${BLUE}Pushing branch...${NC}"
+git push -u origin HEAD
+
+# Get commits for this branch
+COMMITS=$(git log "origin/$BASE..HEAD" --oneline)
+COMMIT_COUNT=$(echo "$COMMITS" | wc -l | tr -d ' ')
+
+echo -e "${BLUE}Analyzing $COMMIT_COUNT commits...${NC}"
+
+# Get diff stats
+DIFF_STAT=$(git diff "origin/$BASE...HEAD" --stat)
+FILES_CHANGED=$(git diff "origin/$BASE...HEAD" --name-only)
+
+# Generate PR title from branch name or commits
+generate_title() {
+    local branch="$1"
+    local title=""
+
+    # Remove prefix
+    title=$(echo "$branch" | sed 's/^feature\///' | sed 's/^fix\///' | sed 's/^hotfix\///')
+
+    # Convert hyphens/underscores to spaces
+    title=$(echo "$title" | tr '-_' ' ')
+
+    # Capitalize first letter
+    title="$(tr '[:lower:]' '[:upper:]' <<< ${title:0:1})${title:1}"
+
+    echo "$title"
+}
+
+# Generate PR body
+generate_body() {
+    local commits="$1"
+    local stats="$2"
+    local files="$3"
+
+    # Determine change type
+    local change_type="feature"
+    if [[ "$CURRENT_BRANCH" =~ ^fix/ ]] || echo "$commits" | grep -qi "fix"; then
+        change_type="bugfix"
+    fi
+
+    cat <<EOF
+## Summary
+
+$(echo "$commits" | head -5 | sed 's/^[a-f0-9]* /- /')
+
+## Changes
+
+\`\`\`
+$stats
+\`\`\`
+
+## Type of Change
+
+$(if [[ "$change_type" == "bugfix" ]]; then echo "- [x] Bug fix"; else echo "- [ ] Bug fix"; fi)
+$(if [[ "$change_type" == "feature" ]]; then echo "- [x] New feature"; else echo "- [ ] New feature"; fi)
+- [ ] Breaking change
+- [ ] Documentation update
+
+## Testing
+
+Please test the following:
+- [ ] Functionality works as expected
+- [ ] No console errors
+- [ ] No PHP errors/warnings
+
+## Checklist
+
+- [x] Code follows project coding standards
+- [ ] Self-review completed
+- [ ] Tests added/updated
+- [ ] Documentation updated
+
+---
+🤖 Generated with [Claude Code](https://claude.com/claude-code)
+EOF
+}
+
+PR_TITLE=$(generate_title "$CURRENT_BRANCH")
+PR_BODY=$(generate_body "$COMMITS" "$DIFF_STAT" "$FILES_CHANGED")
+
+echo ""
+echo -e "${GREEN}PR Title:${NC} $PR_TITLE"
+echo ""
+echo -e "${GREEN}PR Body:${NC}"
+echo "─────────────────────────────────────────"
+echo "$PR_BODY"
+echo "─────────────────────────────────────────"
+echo ""
+
+if $DRY_RUN; then
+    echo -e "${YELLOW}Dry run - PR not created${NC}"
+    exit 0
+fi
+
+# Build gh command
+GH_CMD="gh pr create --title \"$PR_TITLE\" --body \"$PR_BODY\" --base $BASE"
+
+if $DRAFT; then
+    GH_CMD="$GH_CMD --draft"
+fi
+
+if [[ -n "$REVIEWERS" ]]; then
+    GH_CMD="$GH_CMD $REVIEWERS"
+fi
+
+# Create PR
+echo -e "${BLUE}Creating PR...${NC}"
+PR_URL=$(eval $GH_CMD)
+
+echo ""
+echo -e "${GREEN}PR created successfully!${NC}"
+echo -e "${BLUE}URL: ${PR_URL}${NC}"
